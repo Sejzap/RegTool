@@ -1,0 +1,10 @@
+# Visual Studio 生成的文件
+RegTool/.vs/
+RegTool/RegTool/
+RegTool/x64/
+
+
+# 编译出的 exe
+RegTool/*.exe
+RegTool/*.obj
+RegTool/*.pdb
