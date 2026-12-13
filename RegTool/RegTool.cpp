@@ -1,6 +1,6 @@
 // RegTool.cpp
-// ±àÒë: cl /EHsc /DUNICODE /D_UNICODE RegTool.cpp /link comctl32.lib advapi32.lib user32.lib
-// ½¨ÒéÒÔ¹ÜÀíÔ±Éí·İÔËĞĞ
+// ç¼–è¯‘: cl /EHsc /DUNICODE /D_UNICODE RegTool.cpp /link comctl32.lib advapi32.lib user32.lib
+// å»ºè®®ä»¥ç®¡ç†å‘˜èº«ä»½è¿è¡Œ
 
 #define _CRT_SECURE_NO_WARNINGS
 #define UNICODE
@@ -19,7 +19,7 @@
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
-// ---------- ÀàĞÍ±í ----------
+// ---------- ç±»å‹è¡¨ ----------
 struct TypeEntry { const wchar_t* name; DWORD type; };
 static const TypeEntry g_types[] = {
     { L"REG_SZ",        REG_SZ        },
@@ -31,7 +31,7 @@ static const TypeEntry g_types[] = {
 };
 static const int g_typeCount = sizeof(g_types) / sizeof(g_types[0]);
 
-// ---------- ²Ëµ¥ ID ----------
+// ---------- èœå• ID ----------
 #define IDM_NEW_KEY     1001
 #define IDM_DELETE_KEY  1002
 #define IDM_RENAME_KEY  1003
@@ -50,13 +50,13 @@ static const int g_typeCount = sizeof(g_types) / sizeof(g_types[0]);
 #define ID_TREE         1102
 #define ID_LIST         1103
 
-// ---------- È«¾Ö ----------
+// ---------- å…¨å±€ ----------
 static HWND g_hMain = nullptr, g_hTree = nullptr, g_hList = nullptr, g_hPath = nullptr, g_hGo = nullptr;
 static std::wstring g_currentPath;
 static WNDPROC g_pathOldProc = nullptr;
 static HFONT g_hFont = nullptr;
 
-// ---------- ¹¤¾ß ----------
+// ---------- å·¥å…· ----------
 static std::wstring Trim(const std::wstring& s) {
     size_t a = s.find_first_not_of(L" \t\r\n");
     if (a == std::wstring::npos) return L"";
@@ -95,7 +95,7 @@ static HKEY OpenKeyByPath(const std::wstring& path, REGSAM sam) {
     return nullptr;
 }
 
-// ---------- Êı¾İ×ª»» ----------
+// ---------- æ•°æ®è½¬æ¢ ----------
 static std::wstring FormatData(DWORD type, const BYTE* data, DWORD len) {
     wchar_t buf[128];
     switch (type) {
@@ -221,7 +221,7 @@ static bool WriteValue(const std::wstring& keyPath, const std::wstring& name, DW
     return r == ERROR_SUCCESS;
 }
 
-// ---------- Ê÷½ÚµãÊı¾İ ----------
+// ---------- æ ‘èŠ‚ç‚¹æ•°æ® ----------
 struct NodeData {
     std::wstring path;
     bool loaded = false;
@@ -237,7 +237,7 @@ static NodeData* GetTreeData(HTREEITEM h) {
 }
 
 static void AddTreeNode(HTREEITEM parent, const std::wstring& name, const std::wstring& path) {
-    // Ê¹ÓÃ RegQueryInfoKey ¿ìËÙÔ¤ÅĞÊÇ·ñÓĞ×Ó¼ü£¬´Ó¶ø¾ö¶¨ÊÇ·ñÏÔÊ¾¼ÓºÅ
+    // ä½¿ç”¨ RegQueryInfoKey å¿«é€Ÿé¢„åˆ¤æ˜¯å¦æœ‰å­é”®ï¼Œä»è€Œå†³å®šæ˜¯å¦æ˜¾ç¤ºåŠ å·
     DWORD subKeysCount = 0;
     HKEY hKey = OpenKeyByPath(path, KEY_READ);
     if (hKey) {
@@ -253,14 +253,14 @@ static void AddTreeNode(HTREEITEM parent, const std::wstring& name, const std::w
     tvis.hInsertAfter = TVI_LAST;
     tvis.item.mask = TVIF_TEXT | TVIF_PARAM | TVIF_CHILDREN;
     tvis.item.pszText = const_cast<LPWSTR>(name.c_str());
-    // Èç¹ûÎŞ×Ó¼ü£¬¿ÉÒÔÖ±½Ó½«Æä±ê¼ÇÎªÒÑ¼ÓÔØ
+    // å¦‚æœæ— å­é”®ï¼Œå¯ä»¥ç›´æ¥å°†å…¶æ ‡è®°ä¸ºå·²åŠ è½½
     tvis.item.lParam = (LPARAM)new NodeData(path, subKeysCount == 0);
     tvis.item.cChildren = (subKeysCount > 0) ? 1 : 0;
     HTREEITEM h = TreeView_InsertItem(g_hTree, &tvis);
     if (!h) return;
 
     if (subKeysCount > 0) {
-        // Õ¼Î»×ÓÏî
+        // å ä½å­é¡¹
         TVINSERTSTRUCTW ph = {};
         ph.hParent = h;
         ph.hInsertAfter = TVI_LAST;
@@ -298,7 +298,7 @@ static void LoadSubKeys(HTREEITEM parent, const std::wstring& path) {
     }
     RegCloseKey(hKey);
 
-    // Èç¹ûÃ¶¾Ù³öÀ´Ã»×ÓÏî£¬ÔòÇå³ı¼ÓºÅ
+    // å¦‚æœæšä¸¾å‡ºæ¥æ²¡å­é¡¹ï¼Œåˆ™æ¸…é™¤åŠ å·
     TVITEMW tvi = {};
     tvi.mask = TVIF_CHILDREN;
     tvi.hItem = parent;
@@ -318,7 +318,7 @@ static void BuildTree() {
     for (auto r : roots) AddTreeNode(TVI_ROOT, r, r);
 }
 
-// Ç¿ÖÆÖØĞÂ¼ÓÔØÄ³¸öÊ÷½ÚµãµÄËùÓĞ×ÓÏî
+// å¼ºåˆ¶é‡æ–°åŠ è½½æŸä¸ªæ ‘èŠ‚ç‚¹çš„æ‰€æœ‰å­é¡¹
 static void RefreshTreeNode(HTREEITEM item) {
     NodeData* nd = GetTreeData(item);
     if (!nd) return;
@@ -370,7 +370,7 @@ static void NavigateToPath(const std::wstring& inputPath) {
     if (parts.empty()) return;
     parts[0] = NormalizeRoot(parts[0]);
 
-    // ÕÒ¸ù
+    // æ‰¾æ ¹
     HTREEITEM item = TreeView_GetRoot(g_hTree);
     HTREEITEM rootItem = nullptr;
     while (item) {
@@ -391,7 +391,7 @@ static void NavigateToPath(const std::wstring& inputPath) {
     TreeView_Expand(g_hTree, item, TVE_EXPAND);
 }
 
-// ---------- ÁĞ±í ----------
+// ---------- åˆ—è¡¨ ----------
 static std::wstring TypeToString(DWORD type) {
     for (int i = 0; i < g_typeCount; i++) if (g_types[i].type == type) return g_types[i].name;
     if (type == REG_NONE) return L"REG_NONE";
@@ -409,14 +409,14 @@ static void RefreshValueList() {
 
     HKEY hKey = OpenKeyByPath(g_currentPath, KEY_READ);
     if (hKey) {
-        // 1. ´¦ÀíÄ¬ÈÏÖµÖÃ¶¥
+        // 1. å¤„ç†é»˜è®¤å€¼ç½®é¡¶
         DWORD size = 0, type = 0;
         LONG r = RegQueryValueExW(hKey, L"", nullptr, &type, nullptr, &size);
 
         LVITEMW lvi = {};
         lvi.mask = LVIF_TEXT;
         lvi.iItem = 0;
-        lvi.pszText = const_cast<LPWSTR>(L"(Ä¬ÈÏ)");
+        lvi.pszText = const_cast<LPWSTR>(L"(é»˜è®¤)");
         int row = ListView_InsertItem(g_hList, &lvi);
 
         if (r == ERROR_SUCCESS) {
@@ -428,12 +428,12 @@ static void RefreshValueList() {
             ListView_SetItemText(g_hList, row, 2, const_cast<LPWSTR>(ds.c_str()));
         }
         else {
-            // ²»´æÔÚÄ¬ÈÏÖµ
+            // ä¸å­˜åœ¨é»˜è®¤å€¼
             ListView_SetItemText(g_hList, row, 1, const_cast<LPWSTR>(L"REG_SZ"));
-            ListView_SetItemText(g_hList, row, 2, const_cast<LPWSTR>(L"(ÊıÖµÎ´ÉèÖÃ)"));
+            ListView_SetItemText(g_hList, row, 2, const_cast<LPWSTR>(L"(æ•°å€¼æœªè®¾ç½®)"));
         }
 
-        // 2. ±éÀúÆäÓàÖµ
+        // 2. éå†å…¶ä½™å€¼
         DWORD idx = 0;
         wchar_t nameBuf[16384];
         std::vector<BYTE> dataBuf(4096);
@@ -450,7 +450,7 @@ static void RefreshValueList() {
             }
             if (r == ERROR_NO_MORE_ITEMS) break;
             if (r == ERROR_SUCCESS) {
-                if (nameLen > 0) { // Ìø¹ıÄ¬ÈÏÖµ£¨ÒÑ´¦Àí£©
+                if (nameLen > 0) { // è·³è¿‡é»˜è®¤å€¼ï¼ˆå·²å¤„ç†ï¼‰
                     LVITEMW lvi2 = {};
                     lvi2.mask = LVIF_TEXT;
                     lvi2.iItem = ListView_GetItemCount(g_hList);
@@ -467,14 +467,14 @@ static void RefreshValueList() {
         RegCloseKey(hKey);
     }
     else {
-        // Èç¹ûÁ¬¼ü¶¼ÎŞ·¨´ò¿ª£¨È¨ÏŞ²»×ã£©£¬Ò²ÏÔÊ¾Ò»¸öÄ¬ÈÏÖµ
+        // å¦‚æœè¿é”®éƒ½æ— æ³•æ‰“å¼€ï¼ˆæƒé™ä¸è¶³ï¼‰ï¼Œä¹Ÿæ˜¾ç¤ºä¸€ä¸ªé»˜è®¤å€¼
         LVITEMW lvi = {};
         lvi.mask = LVIF_TEXT;
         lvi.iItem = 0;
-        lvi.pszText = const_cast<LPWSTR>(L"(Ä¬ÈÏ)");
+        lvi.pszText = const_cast<LPWSTR>(L"(é»˜è®¤)");
         int row = ListView_InsertItem(g_hList, &lvi);
         ListView_SetItemText(g_hList, row, 1, const_cast<LPWSTR>(L"REG_SZ"));
-        ListView_SetItemText(g_hList, row, 2, const_cast<LPWSTR>(L"(ÎŞ·¨·ÃÎÊ)"));
+        ListView_SetItemText(g_hList, row, 2, const_cast<LPWSTR>(L"(æ— æ³•è®¿é—®)"));
     }
 
     SendMessageW(g_hList, WM_SETREDRAW, TRUE, 0);
@@ -487,11 +487,11 @@ static std::wstring GetSelectedValueName() {
     wchar_t buf[16384] = { 0 };
     ListView_GetItemText(g_hList, idx, 0, buf, 16384);
     std::wstring s = buf;
-    if (s == L"(Ä¬ÈÏ)") return L"";
+    if (s == L"(é»˜è®¤)") return L"";
     return s;
 }
 
-// ---------- Öµ±à¼­¶Ô»°¿ò ----------
+// ---------- å€¼ç¼–è¾‘å¯¹è¯æ¡† ----------
 struct ValueEditorCtx {
     std::wstring keyPath;
     std::wstring name;
@@ -507,22 +507,22 @@ static LRESULT CALLBACK ValueEditorProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM l
     switch (msg) {
     case WM_CREATE: {
         HINSTANCE hi = GetModuleHandleW(nullptr);
-        HWND hLabel1 = CreateWindowExW(0, L"STATIC", L"Ãû³Æ:", WS_CHILD | WS_VISIBLE, 12, 18, 60, 20, hWnd, nullptr, hi, nullptr);
+        HWND hLabel1 = CreateWindowExW(0, L"STATIC", L"åç§°:", WS_CHILD | WS_VISIBLE, 12, 18, 60, 20, hWnd, nullptr, hi, nullptr);
         g_vec.hName = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
             WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 78, 15, 400, 24, hWnd, (HMENU)200, hi, nullptr);
-        HWND hLabel2 = CreateWindowExW(0, L"STATIC", L"ÀàĞÍ:", WS_CHILD | WS_VISIBLE, 12, 53, 60, 20, hWnd, nullptr, hi, nullptr);
+        HWND hLabel2 = CreateWindowExW(0, L"STATIC", L"ç±»å‹:", WS_CHILD | WS_VISIBLE, 12, 53, 60, 20, hWnd, nullptr, hi, nullptr);
         g_vec.hType = CreateWindowExW(WS_EX_CLIENTEDGE, L"COMBOBOX", L"",
             WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL, 78, 50, 220, 200, hWnd, (HMENU)201, hi, nullptr);
-        HWND hLabel3 = CreateWindowExW(0, L"STATIC", L"Êı¾İ:", WS_CHILD | WS_VISIBLE, 12, 88, 60, 20, hWnd, nullptr, hi, nullptr);
+        HWND hLabel3 = CreateWindowExW(0, L"STATIC", L"æ•°æ®:", WS_CHILD | WS_VISIBLE, 12, 88, 60, 20, hWnd, nullptr, hi, nullptr);
         g_vec.hData = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
             WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN,
             12, 108, 466, 290, hWnd, (HMENU)202, hi, nullptr);
-        HWND hBtnOK = CreateWindowExW(0, L"BUTTON", L"È·¶¨", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+        HWND hBtnOK = CreateWindowExW(0, L"BUTTON", L"ç¡®å®š", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
             300, 410, 80, 28, hWnd, (HMENU)IDOK, hi, nullptr);
-        HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", L"È¡Ïû", WS_CHILD | WS_VISIBLE,
+        HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", L"å–æ¶ˆ", WS_CHILD | WS_VISIBLE,
             396, 410, 80, 28, hWnd, (HMENU)IDCANCEL, hi, nullptr);
 
-        // Í³Ò»Ó¦ÓÃ Microsoft YaHei ×ÖÌå
+        // ç»Ÿä¸€åº”ç”¨ Microsoft YaHei å­—ä½“
         SendMessageW(hLabel1, WM_SETFONT, (WPARAM)g_hFont, TRUE);
         SendMessageW(g_vec.hName, WM_SETFONT, (WPARAM)g_hFont, TRUE);
         SendMessageW(hLabel2, WM_SETFONT, (WPARAM)g_hFont, TRUE);
@@ -537,7 +537,7 @@ static LRESULT CALLBACK ValueEditorProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM l
             SendMessageW(g_vec.hType, CB_SETITEMDATA, idx, (LPARAM)g_types[i].type);
         }
 
-        if (g_vec.name.empty()) SetWindowTextW(g_vec.hName, L"(Ä¬ÈÏ)");
+        if (g_vec.name.empty()) SetWindowTextW(g_vec.hName, L"(é»˜è®¤)");
         else SetWindowTextW(g_vec.hName, g_vec.name.c_str());
 
         for (int i = 0; i < g_typeCount; i++) {
@@ -555,7 +555,7 @@ static LRESULT CALLBACK ValueEditorProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM l
             wchar_t nameBuf[1024] = { 0 };
             GetWindowTextW(g_vec.hName, nameBuf, 1024);
             std::wstring nameStr = nameBuf;
-            if (nameStr == L"(Ä¬ÈÏ)") nameStr.clear();
+            if (nameStr == L"(é»˜è®¤)") nameStr.clear();
 
             int sel = (int)SendMessageW(g_vec.hType, CB_GETCURSEL, 0, 0);
             DWORD type = (DWORD)SendMessageW(g_vec.hType, CB_GETITEMDATA, sel, 0);
@@ -565,8 +565,8 @@ static LRESULT CALLBACK ValueEditorProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM l
             dataStr.resize(len);
             std::vector<BYTE> data;
             if (!ParseData(type, dataStr, data)) {
-                MessageBoxW(hWnd, L"Êı¾İ¸ñÊ½´íÎó¡£\n\n¶ş½øÖÆÇëÓÃÊ®Áù½øÖÆ(Èç: 01 02 AB)£¬DWORD/QWORD Ö§³ÖÊ®½øÖÆ»ò 0x Ê®Áù½øÖÆ¡£",
-                    L"¸ñÊ½´íÎó", MB_ICONERROR);
+                MessageBoxW(hWnd, L"æ•°æ®æ ¼å¼é”™è¯¯ã€‚\n\näºŒè¿›åˆ¶è¯·ç”¨åå…­è¿›åˆ¶(å¦‚: 01 02 AB)ï¼ŒDWORD/QWORD æ”¯æŒåè¿›åˆ¶æˆ– 0x åå…­è¿›åˆ¶ã€‚",
+                    L"æ ¼å¼é”™è¯¯", MB_ICONERROR);
                 return 0;
             }
             g_vec.name = nameStr;
@@ -598,7 +598,7 @@ static bool ShowValueEditor(HWND parent, ValueEditorCtx& ctx) {
     int y = rc.top + ((rc.bottom - rc.top) - h) / 2;
 
     HWND hDlg = CreateWindowExW(WS_EX_DLGMODALFRAME, L"RegValueEditor",
-        ctx.isNew ? L"ĞÂ½¨Öµ" : L"ĞŞ¸ÄÖµ",
+        ctx.isNew ? L"æ–°å»ºå€¼" : L"ä¿®æ”¹å€¼",
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
         x, y, w, h, parent, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!hDlg) return false;
@@ -620,7 +620,7 @@ static bool ShowValueEditor(HWND parent, ValueEditorCtx& ctx) {
     return g_vec.ok;
 }
 
-// ---------- ×¢²á±í²Ù×÷ ----------
+// ---------- æ³¨å†Œè¡¨æ“ä½œ ----------
 static bool DeleteKeyRecursive(const std::wstring& path) {
     size_t pos = path.find_last_of(L'\\');
     if (pos == std::wstring::npos) return false;
@@ -663,7 +663,7 @@ static bool CopyKeyRecursive(const std::wstring& srcPath, const std::wstring& ds
     RegCloseKey(hParent);
     if (r != ERROR_SUCCESS) { RegCloseKey(hSrc); return false; }
 
-    // ¸´ÖÆÖµ
+    // å¤åˆ¶å€¼
     DWORD idx = 0;
     wchar_t nameBuf[16384];
     std::vector<BYTE> dataBuf(4096);
@@ -684,7 +684,7 @@ static bool CopyKeyRecursive(const std::wstring& srcPath, const std::wstring& ds
     }
     RegCloseKey(hDst);
 
-    // ¸´ÖÆ×Ó¼ü
+    // å¤åˆ¶å­é”®
     idx = 0;
     wchar_t subName[512];
     while (true) {
@@ -727,7 +727,7 @@ static bool RenameValue(const std::wstring& keyPath, const std::wstring& oldName
     return r == ERROR_SUCCESS;
 }
 
-// ---------- ¼òµ¥ÊäÈë¿ò ----------
+// ---------- ç®€å•è¾“å…¥æ¡† ----------
 struct InputBoxCtx { std::wstring prompt; std::wstring value; bool ok = false; };
 static InputBoxCtx g_ib;
 
@@ -738,8 +738,8 @@ static LRESULT CALLBACK InputBoxProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) 
         HWND hLabel = CreateWindowExW(0, L"STATIC", g_ib.prompt.c_str(), WS_CHILD | WS_VISIBLE, 12, 12, 360, 20, hWnd, nullptr, hi, nullptr);
         HWND hEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", g_ib.value.c_str(),
             WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 12, 38, 360, 24, hWnd, (HMENU)300, hi, nullptr);
-        HWND hBtnOK = CreateWindowExW(0, L"BUTTON", L"È·¶¨", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 210, 78, 75, 28, hWnd, (HMENU)IDOK, hi, nullptr);
-        HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", L"È¡Ïû", WS_CHILD | WS_VISIBLE, 297, 78, 75, 28, hWnd, (HMENU)IDCANCEL, hi, nullptr);
+        HWND hBtnOK = CreateWindowExW(0, L"BUTTON", L"ç¡®å®š", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 210, 78, 75, 28, hWnd, (HMENU)IDOK, hi, nullptr);
+        HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", L"å–æ¶ˆ", WS_CHILD | WS_VISIBLE, 297, 78, 75, 28, hWnd, (HMENU)IDCANCEL, hi, nullptr);
 
         SendMessageW(hLabel, WM_SETFONT, (WPARAM)g_hFont, TRUE);
         SendMessageW(hEdit, WM_SETFONT, (WPARAM)g_hFont, TRUE);
@@ -795,7 +795,7 @@ static bool ShowInputBox(HWND parent, const std::wstring& title, const std::wstr
     return g_ib.ok;
 }
 
-// ---------- Â·¾¶±à¼­¿òµÄ×ÓÀà»¯ ----------
+// ---------- è·¯å¾„ç¼–è¾‘æ¡†çš„å­ç±»åŒ– ----------
 static LRESULT CALLBACK PathEditProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_KEYDOWN && w == VK_RETURN) {
         wchar_t buf[2048] = { 0 };
@@ -807,18 +807,18 @@ static LRESULT CALLBACK PathEditProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     return CallWindowProcW(g_pathOldProc, h, m, w, l);
 }
 
-// ---------- ÓÒ¼ü²Ëµ¥ ----------
+// ---------- å³é”®èœå• ----------
 static void ShowTreeContextMenu(HWND hWnd, int x, int y) {
     HTREEITEM sel = TreeView_GetSelection(g_hTree);
     HMENU menu = CreatePopupMenu();
-    AppendMenuW(menu, MF_STRING, IDM_NEW_KEY, L"ĞÂ½¨Ïî");
+    AppendMenuW(menu, MF_STRING, IDM_NEW_KEY, L"æ–°å»ºé¡¹");
     if (sel) {
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, IDM_RENAME_KEY, L"ÖØÃüÃûÏî");
-        AppendMenuW(menu, MF_STRING, IDM_DELETE_KEY, L"É¾³ıÏî");
+        AppendMenuW(menu, MF_STRING, IDM_RENAME_KEY, L"é‡å‘½åé¡¹");
+        AppendMenuW(menu, MF_STRING, IDM_DELETE_KEY, L"åˆ é™¤é¡¹");
     }
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, IDM_REFRESH, L"Ë¢ĞÂ");
+    AppendMenuW(menu, MF_STRING, IDM_REFRESH, L"åˆ·æ–°");
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, x, y, 0, hWnd, nullptr);
     DestroyMenu(menu);
 }
@@ -832,29 +832,29 @@ static void ShowListContextMenu(HWND hWnd, int x, int y) {
     AppendMenuW(newMenu, MF_STRING, IDM_NEW_DWORD, L"REG_DWORD");
     AppendMenuW(newMenu, MF_STRING, IDM_NEW_QWORD, L"REG_QWORD");
     AppendMenuW(newMenu, MF_STRING, IDM_NEW_MULTI, L"REG_MULTI_SZ");
-    AppendMenuW(menu, MF_POPUP, (UINT_PTR)newMenu, L"ĞÂ½¨Öµ");
+    AppendMenuW(menu, MF_POPUP, (UINT_PTR)newMenu, L"æ–°å»ºå€¼");
 
     int sel = ListView_GetNextItem(g_hList, -1, LVNI_SELECTED);
     if (sel >= 0) {
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, IDM_EDIT_VALUE, L"ĞŞ¸ÄÖµ");
+        AppendMenuW(menu, MF_STRING, IDM_EDIT_VALUE, L"ä¿®æ”¹å€¼");
 
         wchar_t buf[32] = { 0 };
         ListView_GetItemText(g_hList, sel, 0, buf, 32);
-        if (_wcsicmp(buf, L"(Ä¬ÈÏ)") != 0) {
-            AppendMenuW(menu, MF_STRING, IDM_RENAME_VALUE, L"ÖØÃüÃûÖµ");
+        if (_wcsicmp(buf, L"(é»˜è®¤)") != 0) {
+            AppendMenuW(menu, MF_STRING, IDM_RENAME_VALUE, L"é‡å‘½åå€¼");
         }
-        AppendMenuW(menu, MF_STRING, IDM_DELETE_VALUE, L"É¾³ıÖµ");
+        AppendMenuW(menu, MF_STRING, IDM_DELETE_VALUE, L"åˆ é™¤å€¼");
     }
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, IDM_REFRESH, L"Ë¢ĞÂ");
+    AppendMenuW(menu, MF_STRING, IDM_REFRESH, L"åˆ·æ–°");
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, x, y, 0, hWnd, nullptr);
     DestroyMenu(menu);
 }
 
-// ---------- ÃüÁî´¦Àí ----------
+// ---------- å‘½ä»¤å¤„ç† ----------
 static void DoNewValue(DWORD type) {
-    if (g_currentPath.empty()) { MessageBoxW(g_hMain, L"ÇëÏÈÑ¡Ôñ×¢²á±íÏî", L"ÌáÊ¾", MB_OK); return; }
+    if (g_currentPath.empty()) { MessageBoxW(g_hMain, L"è¯·å…ˆé€‰æ‹©æ³¨å†Œè¡¨é¡¹", L"æç¤º", MB_OK); return; }
     ValueEditorCtx ctx;
     ctx.keyPath = g_currentPath;
     ctx.name = L"";
@@ -862,7 +862,7 @@ static void DoNewValue(DWORD type) {
     ctx.isNew = true;
     if (ShowValueEditor(g_hMain, ctx)) {
         if (!WriteValue(g_currentPath, ctx.name, ctx.type, ctx.data)) {
-            MessageBoxW(g_hMain, L"Ğ´ÈëÊ§°Ü", L"´íÎó", MB_ICONERROR);
+            MessageBoxW(g_hMain, L"å†™å…¥å¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
         }
         RefreshValueList();
     }
@@ -881,7 +881,7 @@ static void DoEditValue() {
             data.clear();
         }
         else {
-            MessageBoxW(g_hMain, L"¶ÁÈ¡ÖµÊ§°Ü", L"´íÎó", MB_ICONERROR);
+            MessageBoxW(g_hMain, L"è¯»å–å€¼å¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
             return;
         }
     }
@@ -894,7 +894,7 @@ static void DoEditValue() {
     ctx.isNew = false;
     if (ShowValueEditor(g_hMain, ctx)) {
         if (!WriteValue(g_currentPath, name, ctx.type, ctx.data))
-            MessageBoxW(g_hMain, L"Ğ´ÈëÊ§°Ü", L"´íÎó", MB_ICONERROR);
+            MessageBoxW(g_hMain, L"å†™å…¥å¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
         RefreshValueList();
     }
 }
@@ -903,7 +903,7 @@ static void DoDeleteValue() {
     std::wstring name = GetSelectedValueName();
     int sel = ListView_GetNextItem(g_hList, -1, LVNI_SELECTED);
     if (sel < 0) return;
-    if (MessageBoxW(g_hMain, L"È·ÈÏÉ¾³ı¸ÃÖµ£¿", L"È·ÈÏ", MB_YESNO | MB_ICONQUESTION) != IDYES) return;
+    if (MessageBoxW(g_hMain, L"ç¡®è®¤åˆ é™¤è¯¥å€¼ï¼Ÿ", L"ç¡®è®¤", MB_YESNO | MB_ICONQUESTION) != IDYES) return;
     HKEY hKey = OpenKeyByPath(g_currentPath, KEY_WRITE | KEY_READ);
     if (hKey) {
         RegDeleteValueW(hKey, name.c_str());
@@ -917,17 +917,17 @@ static void DoRenameValue() {
     if (sel < 0) return;
     std::wstring oldName = GetSelectedValueName();
     if (oldName.empty()) {
-        MessageBoxW(g_hMain, L"Ä¬ÈÏÖµ²»ÄÜÖØÃüÃû", L"ÌáÊ¾", MB_OK);
+        MessageBoxW(g_hMain, L"é»˜è®¤å€¼ä¸èƒ½é‡å‘½å", L"æç¤º", MB_OK);
         return;
     }
     std::wstring newName;
-    if (!ShowInputBox(g_hMain, L"ÖØÃüÃûÖµ", L"ĞÂÃû³Æ:", oldName, newName)) return;
+    if (!ShowInputBox(g_hMain, L"é‡å‘½åå€¼", L"æ–°åç§°:", oldName, newName)) return;
     if (newName.empty() && !oldName.empty()) {
-        MessageBoxW(g_hMain, L"Ãû³Æ²»ÄÜÎª¿Õ", L"ÌáÊ¾", MB_OK);
+        MessageBoxW(g_hMain, L"åç§°ä¸èƒ½ä¸ºç©º", L"æç¤º", MB_OK);
         return;
     }
     if (!RenameValue(g_currentPath, oldName, newName))
-        MessageBoxW(g_hMain, L"ÖØÃüÃûÊ§°Ü", L"´íÎó", MB_ICONERROR);
+        MessageBoxW(g_hMain, L"é‡å‘½åå¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
     RefreshValueList();
 }
 
@@ -937,10 +937,10 @@ static void DoNewKey() {
     NodeData* nd = GetTreeData(sel);
     if (!nd) return;
     std::wstring name;
-    if (!ShowInputBox(g_hMain, L"ĞÂ½¨Ïî", L"ÏîÃû³Æ:", L"", name)) return;
+    if (!ShowInputBox(g_hMain, L"æ–°å»ºé¡¹", L"é¡¹åç§°:", L"", name)) return;
     if (name.empty()) return;
     if (!CreateSubKey(nd->path, name)) {
-        MessageBoxW(g_hMain, L"´´½¨Ê§°Ü", L"´íÎó", MB_ICONERROR);
+        MessageBoxW(g_hMain, L"åˆ›å»ºå¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
         return;
     }
     RefreshTreeNode(sel);
@@ -951,15 +951,15 @@ static void DoDeleteKey() {
     if (!sel) return;
     NodeData* nd = GetTreeData(sel);
     if (!nd || nd->path.find(L'\\') == std::wstring::npos) {
-        MessageBoxW(g_hMain, L"²»ÄÜÉ¾³ı¸ù¼ü", L"ÌáÊ¾", MB_OK);
+        MessageBoxW(g_hMain, L"ä¸èƒ½åˆ é™¤æ ¹é”®", L"æç¤º", MB_OK);
         return;
     }
-    if (MessageBoxW(g_hMain, (L"È·ÈÏÉ¾³ıÏî¼°ÆäËùÓĞ×ÓÏî£¿\n\n" + nd->path).c_str(),
-        L"È·ÈÏ", MB_YESNO | MB_ICONWARNING) != IDYES) return;
+    if (MessageBoxW(g_hMain, (L"ç¡®è®¤åˆ é™¤é¡¹åŠå…¶æ‰€æœ‰å­é¡¹ï¼Ÿ\n\n" + nd->path).c_str(),
+        L"ç¡®è®¤", MB_YESNO | MB_ICONWARNING) != IDYES) return;
 
     HTREEITEM parent = TreeView_GetParent(g_hTree, sel);
     if (!DeleteKeyRecursive(nd->path)) {
-        MessageBoxW(g_hMain, L"É¾³ıÊ§°Ü", L"´íÎó", MB_ICONERROR);
+        MessageBoxW(g_hMain, L"åˆ é™¤å¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
         return;
     }
     TreeView_DeleteItem(g_hTree, sel);
@@ -972,20 +972,20 @@ static void DoRenameKey() {
     NodeData* nd = GetTreeData(sel);
     if (!nd) return;
     size_t pos = nd->path.find_last_of(L'\\');
-    if (pos == std::wstring::npos) { MessageBoxW(g_hMain, L"²»ÄÜÖØÃüÃû¸ù¼ü", L"ÌáÊ¾", MB_OK); return; }
+    if (pos == std::wstring::npos) { MessageBoxW(g_hMain, L"ä¸èƒ½é‡å‘½åæ ¹é”®", L"æç¤º", MB_OK); return; }
     std::wstring oldName = nd->path.substr(pos + 1);
     std::wstring newName;
-    if (!ShowInputBox(g_hMain, L"ÖØÃüÃûÏî", L"ĞÂÃû³Æ:", oldName, newName)) return;
+    if (!ShowInputBox(g_hMain, L"é‡å‘½åé¡¹", L"æ–°åç§°:", oldName, newName)) return;
     if (newName.empty() || newName == oldName) return;
     if (!RenameKey(nd->path, newName)) {
-        MessageBoxW(g_hMain, L"ÖØÃüÃûÊ§°Ü", L"´íÎó", MB_ICONERROR);
+        MessageBoxW(g_hMain, L"é‡å‘½åå¤±è´¥", L"é”™è¯¯", MB_ICONERROR);
         return;
     }
     std::wstring parentPath = nd->path.substr(0, pos);
     std::wstring newPath = parentPath + L"\\" + newName;
     nd->path = newPath;
 
-    // ¸üĞÂ½ÚµãÎÄ±¾
+    // æ›´æ–°èŠ‚ç‚¹æ–‡æœ¬
     TVITEMW tvi = {};
     tvi.mask = TVIF_TEXT;
     tvi.hItem = sel;
@@ -999,14 +999,14 @@ static void DoRenameKey() {
     RefreshValueList();
 }
 
-// ---------- Ö÷´°¿Ú WndProc ----------
+// ---------- ä¸»çª—å£ WndProc ----------
 static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_CREATE: {
         HINSTANCE hi = GetModuleHandleW(nullptr);
         g_hMain = hWnd;
 
-        // ´´½¨ Microsoft YaHei ×ÖÌå
+        // åˆ›å»º Microsoft YaHei å­—ä½“
         g_hFont = CreateFontW(-15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Microsoft YaHei");
@@ -1016,7 +1016,7 @@ static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         g_pathOldProc = (WNDPROC)SetWindowLongPtrW(g_hPath, GWLP_WNDPROC, (LONG_PTR)PathEditProc);
         SendMessageW(g_hPath, WM_SETFONT, (WPARAM)g_hFont, TRUE);
 
-        g_hGo = CreateWindowExW(0, L"BUTTON", L"×ªµ½", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+        g_hGo = CreateWindowExW(0, L"BUTTON", L"è½¬åˆ°", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
             710, 4, 70, 28, hWnd, (HMENU)ID_GO_BTN, hi, nullptr);
         SendMessageW(g_hGo, WM_SETFONT, (WPARAM)g_hFont, TRUE);
 
@@ -1031,16 +1031,16 @@ static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
 
         LVCOLUMNW lvc = {};
         lvc.mask = LVCF_TEXT | LVCF_WIDTH;
-        lvc.pszText = const_cast<LPWSTR>(L"Ãû³Æ"); lvc.cx = 200;
+        lvc.pszText = const_cast<LPWSTR>(L"åç§°"); lvc.cx = 200;
         ListView_InsertColumn(g_hList, 0, &lvc);
-        lvc.pszText = const_cast<LPWSTR>(L"ÀàĞÍ"); lvc.cx = 120;
+        lvc.pszText = const_cast<LPWSTR>(L"ç±»å‹"); lvc.cx = 120;
         ListView_InsertColumn(g_hList, 1, &lvc);
-        lvc.pszText = const_cast<LPWSTR>(L"Êı¾İ"); lvc.cx = 400;
+        lvc.pszText = const_cast<LPWSTR>(L"æ•°æ®"); lvc.cx = 400;
         ListView_InsertColumn(g_hList, 2, &lvc);
 
         BuildTree();
 
-        // Ä¬ÈÏµ¼º½µ½ HKEY_LOCAL_MACHINE
+        // é»˜è®¤å¯¼èˆªåˆ° HKEY_LOCAL_MACHINE
         SetWindowTextW(g_hPath, L"HKEY_LOCAL_MACHINE");
         NavigateToPath(L"HKEY_LOCAL_MACHINE");
 
@@ -1178,15 +1178,15 @@ static LRESULT CALLBACK MainWndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hWnd, msg, wp, lp);
 }
 
-// ---------- ³ÌĞòÈë¿Ú ----------
+// ---------- ç¨‹åºå…¥å£ ----------
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     SetProcessDPIAware();
     INITCOMMONCONTROLSEX icex = { sizeof(icex), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES };
     InitCommonControlsEx(&icex);
 
-    // ¼ÓÔØÍ¼±ê×ÊÔ´ (Èç¹ûÄãÓĞ resource.h£¬ÇëÈ·±£°üº¬ÁËËü)
+    // åŠ è½½å›¾æ ‡èµ„æº (å¦‚æœä½ æœ‰ resource.hï¼Œè¯·ç¡®ä¿åŒ…å«äº†å®ƒ)
     HICON hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_ICON1));
-    if (!hIcon) hIcon = LoadIconW(NULL, IDI_APPLICATION); // ¶µµ×£ºÈç¹ûÃ»ÕÒµ½Í¼±êÓÃÄ¬ÈÏµÄ
+    if (!hIcon) hIcon = LoadIconW(NULL, IDI_APPLICATION); // å…œåº•ï¼šå¦‚æœæ²¡æ‰¾åˆ°å›¾æ ‡ç”¨é»˜è®¤çš„
 
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(wc);
@@ -1195,14 +1195,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
 
-    // 1. ×¢²áÖ÷´°¿ÚÀà
+    // 1. æ³¨å†Œä¸»çª—å£ç±»
     wc.hIcon = hIcon;
     wc.hIconSm = hIcon;
     wc.lpfnWndProc = MainWndProc;
     wc.lpszClassName = L"RegToolMain";
     RegisterClassExW(&wc);
 
-    // ======= ¹Ø¼üĞŞ¸´£ºÕâÀï±ØĞë×¢²áÆäËû´°¿ÚÀà£¬·ñÔòĞÂ½¨¹¦ÄÜÎŞ·¨µ¯³ö =======
     wc.lpfnWndProc = ValueEditorProc;
     wc.lpszClassName = L"RegValueEditor";
     wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
@@ -1214,12 +1213,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     RegisterClassExW(&wc);
     // =====================================================================
 
-    // ´´½¨Ö÷´°¿Ú
-    HWND hWnd = CreateWindowExW(0, L"RegToolMain", L"×¢²á±í¹¤¾ß",
+    // åˆ›å»ºä¸»çª—å£
+    HWND hWnd = CreateWindowExW(0, L"RegToolMain", L"æ³¨å†Œè¡¨å·¥å…·",
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1000, 700, nullptr, nullptr, hInstance, nullptr);
     if (!hWnd) return 0;
 
-    // Ç¿ÖÆÉèÖÃ´°¿ÚÍ¼±ê£¬±£Ö¤ÈÎÎñÀ¸¡¢±êÌâÀ¸Í¬²½¸üĞÂ
+    // å¼ºåˆ¶è®¾ç½®çª—å£å›¾æ ‡ï¼Œä¿è¯ä»»åŠ¡æ ã€æ ‡é¢˜æ åŒæ­¥æ›´æ–°
     if (hIcon) {
         SendMessageW(hWnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
         SendMessageW(hWnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
@@ -1235,7 +1234,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     return (int)msg.wParam;
 }
 
-// ¡¾¼æÈİÈë¿Úµã¡¿½â¾ö¿ØÖÆÌ¨ÏîÄ¿±àÒë±¨´í LNK2019 ÎŞ·¨½âÎö main
+// ã€å…¼å®¹å…¥å£ç‚¹ã€‘è§£å†³æ§åˆ¶å°é¡¹ç›®ç¼–è¯‘æŠ¥é”™ LNK2019 æ— æ³•è§£æ main
 int main() {
     return wWinMain(GetModuleHandleW(nullptr), nullptr, GetCommandLineW(), SW_SHOWDEFAULT);
 }
