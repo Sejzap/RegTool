@@ -1,7 +1,7 @@
 // RegTool.cpp
 // 编译: cl /EHsc /DUNICODE /D_UNICODE RegTool.cpp /link comctl32.lib advapi32.lib user32.lib
 // 建议以管理员身份运行
-#include "resource.h"
+
 #define _CRT_SECURE_NO_WARNINGS
 #define UNICODE
 #define _UNICODE
@@ -12,7 +12,9 @@
 #include <string>
 #include <vector>
 #include <cstring>
-
+#ifndef IDI_ICON1
+#define IDI_ICON1 101
+#endif
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
@@ -1182,8 +1184,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     INITCOMMONCONTROLSEX icex = { sizeof(icex), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES };
     InitCommonControlsEx(&icex);
 
-    // 1. 加载图标资源 (IDI_ICON1 替换为你实际的资源宏)
+    // 加载图标资源 (如果你有 resource.h，请确保包含了它)
     HICON hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_ICON1));
+    if (!hIcon) hIcon = LoadIconW(NULL, IDI_APPLICATION); // 兜底：如果没找到图标用默认的
 
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(wc);
@@ -1192,21 +1195,31 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
 
-    // 2. 将大、小图标赋给窗口类
+    // 1. 注册主窗口类
     wc.hIcon = hIcon;
     wc.hIconSm = hIcon;
-
     wc.lpfnWndProc = MainWndProc;
     wc.lpszClassName = L"RegToolMain";
     RegisterClassExW(&wc);
 
-    // ... 注册其他窗口类 ...
+    // ======= 关键修复：这里必须注册其他窗口类，否则新建功能无法弹出 =======
+    wc.lpfnWndProc = ValueEditorProc;
+    wc.lpszClassName = L"RegValueEditor";
+    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    RegisterClassExW(&wc);
 
+    wc.lpfnWndProc = InputBoxProc;
+    wc.lpszClassName = L"RegInputBox";
+    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    RegisterClassExW(&wc);
+    // =====================================================================
+
+    // 创建主窗口
     HWND hWnd = CreateWindowExW(0, L"RegToolMain", L"注册表工具",
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1000, 700, nullptr, nullptr, hInstance, nullptr);
     if (!hWnd) return 0;
 
-    // 3. 发送消息强制设置窗口图标，保证任务栏、标题栏同步更新
+    // 强制设置窗口图标，保证任务栏、标题栏同步更新
     if (hIcon) {
         SendMessageW(hWnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
         SendMessageW(hWnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
