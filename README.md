@@ -28,7 +28,7 @@
 在右侧数值截图
 <img width="339" height="136" alt="right on value entry" src="https://github.com/user-attachments/assets/91addf26-5a35-40f4-a103-943c206e953e" />
 
-1./克隆本仓库到本地:
+克隆本仓库到本地:
 ```bash
 git clone https://github.com/Sejzap/RegTool.git
 ```
