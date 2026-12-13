@@ -1,5 +1,5 @@
 # Win32 注册表工具 (RegTool)
-
+源码路径:RegTool/
 一个使用纯 C++ Win32 API 编写的轻量级 Windows 注册表编辑器。
 
 ## 功能特性
