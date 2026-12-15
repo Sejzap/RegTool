@@ -450,7 +450,7 @@ static void RefreshValueList() {
             }
             if (r == ERROR_NO_MORE_ITEMS) break;
             if (r == ERROR_SUCCESS) {
-                if (nameLen > 0) { // 跳过默认值（已处理）
+                if (nameLen > 0) { 
                     LVITEMW lvi2 = {};
                     lvi2.mask = LVIF_TEXT;
                     lvi2.iItem = ListView_GetItemCount(g_hList);
@@ -467,7 +467,7 @@ static void RefreshValueList() {
         RegCloseKey(hKey);
     }
     else {
-        // 如果连键都无法打开（权限不足），也显示一个默认值
+        
         LVITEMW lvi = {};
         lvi.mask = LVIF_TEXT;
         lvi.iItem = 0;
@@ -1184,9 +1184,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     INITCOMMONCONTROLSEX icex = { sizeof(icex), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES };
     InitCommonControlsEx(&icex);
 
-    // 加载图标资源 (如果你有 resource.h，请确保包含了它)
+    
     HICON hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(IDI_ICON1));
-    if (!hIcon) hIcon = LoadIconW(NULL, IDI_APPLICATION); // 兜底：如果没找到图标用默认的
+    if (!hIcon) hIcon = LoadIconW(NULL, IDI_APPLICATION); 
 
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(wc);
