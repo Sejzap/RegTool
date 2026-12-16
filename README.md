@@ -24,12 +24,15 @@
 - `双击`：双击列表中的值可直接打开编辑框。
 - `右键`：树形图或列表均可呼出操作菜单。
 程序截图
+
 <img width="980" height="688" alt="display" src="https://github.com/user-attachments/assets/55582c81-b57c-478a-bc37-1911a6f49746" />
 
 在项的右键菜单截图
+
 <img width="133" height="106" alt="right on key" src="https://github.com/user-attachments/assets/335fa870-9295-4b41-9019-c932a9c3c4bf" />
 
 在右侧数值截图
+
 <img width="339" height="136" alt="right on value entry" src="https://github.com/user-attachments/assets/91addf26-5a35-40f4-a103-943c206e953e" />
 
 克隆本仓库到本地:
